@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UTAS Academic Hub</title>
+
+<!-- ── External Libraries ─────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- ── Project Styles ─────────────────────────────────────── -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══ LIVING WORLD ═══ -->
+<div class="world">
+  <div class="aurora">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas id="stars"></canvas>
+  <div class="grid-floor"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+  <div class="noise"></div>
+</div>
+
+<!-- ═══ COMMAND BAR ═══ -->
+<header id="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="rgba(99,102,241,0.12)" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+        <path d="M12 20 L20 12 L28 20 L20 28 Z" stroke="#6366F1" stroke-width="1.5" fill="none" opacity=".6"/>
+        <circle cx="20" cy="20" r="4" fill="#6366F1"/>
+        <circle cx="20" cy="20" r="1.5" fill="white"/>
+        <circle cx="20" cy="12" r="1.2" fill="#818CF8" opacity=".8"/>
+        <circle cx="28" cy="20" r="1.2" fill="#818CF8" opacity=".8"/>
+        <circle cx="20" cy="28" r="1.2" fill="#818CF8" opacity=".8"/>
+        <circle cx="12" cy="20" r="1.2" fill="#818CF8" opacity=".8"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>UTAS Academic Hub</h1>
+      <div class="meta"><span class="live-dot"></span><span data-ar>متصل · 2026.01</span><span data-en>Online · 2026.01</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="hud-stats">
+    <div class="hud"><div class="hud-v">25</div><div class="hud-l"><span data-ar>Docs</span><span data-en>Docs</span></div></div>
+    <div class="hud"><div class="hud-v" id="st-kb">0</div><div class="hud-l">KB</div></div>
+    <div class="hud"><div class="hud-v">v4.0</div><div class="hud-l">Build</div></div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <nav class="cmd-nav">
+    <button class="cmd" onclick="openKB()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-ar>المعرفة</span><span data-en>Knowledge</span>
+    </button>
+    <button class="cmd" onclick="openAdd()">
+      <span class="live-dot"></span>
+      <span data-ar>تعليم</span><span data-en>Teach</span>
+    </button>
+    <div class="lang-pill">
+      <button class="lang-btn active" id="lb-ar" onclick="setLang('ar')">ع</button>
+      <button class="lang-btn" id="lb-en" onclick="setLang('en')">EN</button>
+    </div>
+    <!-- Ollama status chip -->
+    <span id="ollama-status" title="Ollama local LLM status"
+      style="font-size:10px;padding:3px 7px;border-radius:20px;border:1px solid rgba(255,255,255,0.12);opacity:0.65;cursor:default">
+      ⚪ Ollama
+    </span>
+    <!-- Unanswered questions badge -->
+    <button class="cmd" onclick="learnOpenPanel()" title="Unanswered questions" style="position:relative">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+      <span id="learn-badge"
+        style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:9px;font-weight:700;border-radius:50%;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px">
+      </span>
+    </button>
+    <button class="cmd" onclick="openSettings()" id="settings-btn" title="API Settings" style="border:1px solid rgba(99,102,241,0.4);background:rgba(99,102,241,0.08);">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span id="api-status-dot" style="width:7px;height:7px;border-radius:50%;background:#F43F5E;display:inline-block;margin-left:3px;"></span>
+    </button>
+  </nav>
+</header>
+
+<!-- ═══ APP ═══ -->
+<main id="app">
+
+  <!-- LEFT — Document Index -->
+  <aside class="glass-panel left">
+    <span class="corner tl"></span><span class="corner bl"></span>
+    <div class="panel-head">
+      <div style="display:flex;flex-direction:column;flex:1;gap:2px;min-width:0;">
+        <span class="label">// 01 · Index</span>
+        <h2><span data-ar>وثائق UTAS الرسمية</span><span data-en>Official UTAS Docs</span></h2>
+      </div>
+      <span class="badge" id="dcnt">13</span>
+    </div>
+    <div class="panel-search">
+      <div class="search-bar">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="color:var(--t-3);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="dsearch" oninput="filterDocs(this.value)">
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-chip on" onclick="setFilter(this,'all')"><span data-ar>الكل</span><span data-en>All</span></button>
+      <button class="filter-chip" onclick="setFilter(this,'reg')"><span data-ar>لوائح</span><span data-en>Regs</span></button>
+      <button class="filter-chip" onclick="setFilter(this,'post')"><span data-ar>عليا</span><span data-en>PG</span></button>
+      <button class="filter-chip" onclick="setFilter(this,'law')"><span data-ar>مراسيم</span><span data-en>Decrees</span></button>
+      <button class="filter-chip" onclick="setFilter(this,'dec')"><span data-ar>قرارات</span><span data-en>Policies</span></button>
+    </div>
+    <div class="doc-list" id="dlw"></div>
+    <div class="panel-foot">
+      <div class="mini-stat"><div class="v" id="mst-nodes">13</div><div class="l">NODES</div></div>
+      <div class="mini-stat"><div class="v" id="mst-links">25</div><div class="l">LINKS</div></div>
+    </div>
+  </aside>
+
+  <!-- CENTER — 3D STAGE -->
+  <section id="stage">
+    <canvas id="globe"></canvas>
+
+    <!-- TL HUD: legend -->
+    <div class="stage-hud-tl">
+      <div class="hud-card">
+        <span class="corner tl"></span><span class="corner br"></span>
+        <div class="hud-title"><span class="live-dot"></span><span data-ar>خريطة العقد</span><span data-en>Node Map</span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#6366F1"></span>UTAS Core</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#38BDF8"></span><span data-ar>لوائح</span><span data-en>Regulations</span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#818CF8"></span><span data-ar>دراسات عليا</span><span data-en>Postgraduate</span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#F59E0B"></span><span data-ar>قرارات</span><span data-en>Policies</span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#F87171"></span><span data-ar>مراسيم</span><span data-en>Decrees</span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#34D399"></span><span data-ar>إنجليزي</span><span data-en>English</span></div>
+      </div>
+    </div>
+
+    <!-- TR HUD: telemetry -->
+    <div class="stage-hud-tr">
+      <div class="hud-card" style="min-width:180px">
+        <span class="corner tr"></span><span class="corner bl"></span>
+        <div class="hud-title"><span class="live-dot"></span>TELEMETRY</div>
+        <div class="telemetry">
+          <div class="telem-row"><span class="k">CPU</span><span class="bar"><i></i></span><span class="v" id="tlm-1">42%</span></div>
+          <div class="telem-row"><span class="k">RAG</span><span class="bar"><i class="b2"></i></span><span class="v" id="tlm-2">87%</span></div>
+          <div class="telem-row"><span class="k">SYNC</span><span class="bar"><i class="b3"></i></span><span class="v" id="tlm-3">12ms</span></div>
+        </div>
+      </div>
+      <div class="hud-card" style="min-width:180px">
+        <span class="corner tr"></span><span class="corner bl"></span>
+        <div class="hud-title">SECTOR · OMN-UTAS</div>
+        <div class="telem-row"><span class="k">LAT</span><span class="v">23.6°N</span></div>
+        <div class="telem-row"><span class="k">LON</span><span class="v">58.5°E</span></div>
+        <div class="telem-row"><span class="k">FRM</span><span class="v" id="tlm-frm">000</span></div>
+      </div>
+    </div>
+
+    <!-- Info card (appears when you click a document node) -->
+    <div id="info-card">
+      <div class="info-tag-row">
+        <span class="info-tag" id="ic-tag">// NODE</span>
+        <span class="info-id" id="ic-id">ID:000</span>
+        <button class="info-close" onclick="closeInfo()">✕</button>
+      </div>
+      <div id="ic-title"></div>
+      <div id="ic-desc"></div>
+      <div class="info-foot">
+        <span class="info-pill" id="ic-year"></span>
+        <span class="info-pill" id="ic-lang"></span>
+        <span class="info-pill" id="ic-conn"></span>
+        <a id="ic-link" class="info-link" href="#" target="_blank">
+          <span data-ar>فتح الوثيقة</span><span data-en>Open Doc</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Controls hint -->
+    <div class="hint-pill">
+      <span class="kbd">DRAG</span><span data-ar>للدوران</span><span data-en>rotate</span>
+      <span class="kbd">SCROLL</span><span data-ar>للتكبير</span><span data-en>zoom</span>
+      <span class="kbd">CLICK</span><span data-ar>على نود</span><span data-en>node</span>
+    </div>
+
+    <!-- Zoom controls -->
+    <div class="stage-hud-br">
+      <div class="zoom-dock">
+        <button class="zoom-btn" onclick="zoomGlobe(.85)" title="Zoom in">＋</button>
+        <button class="zoom-btn" onclick="resetGlobe()" title="Reset">⊞</button>
+        <button class="zoom-btn" onclick="zoomGlobe(1.18)" title="Zoom out">－</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT — Chat Panel -->
+  <aside class="glass-panel right" id="cpanel">
+    <span class="corner tr"></span><span class="corner br"></span>
+    <div class="chat-head">
+      <div class="bot-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v6m0 8v6m10-10h-6m-8 0H2m15.07-7.07l-4.24 4.24M8.17 15.83l-4.24 4.24m0-16.14l4.24 4.24m7.66 7.66l4.24 4.24"/></svg>
+      </div>
+      <div class="chat-id">
+        <div class="name"><span data-ar>المساعد الأكاديمي</span><span data-en>Academic Assistant</span></div>
+        <div class="status"><span class="dot"></span><span data-ar>بيانات رسمية · 2026</span><span data-en>Official · 2026</span></div>
+      </div>
+      <div class="kb-pill">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M4.22 4.22l4.24 4.24m7.07 7.07l4.24 4.24M1 12h6m10 0h6M4.22 19.78l4.24-4.24m7.07-7.07l4.24-4.24"/></svg>
+        <span id="kbn">0</span>
+      </div>
+      <div class="kb-pill" id="rag-status" title="RAG: PDF knowledge base status" style="font-size:10px;opacity:0.65">
+        RAG: …
+      </div>
+    </div>
+    <div id="cmsgs"></div>
+    <div class="suggest-row" id="chipsarea"></div>
+    <div class="input-zone">
+      <div class="row">
+        <textarea id="cin" rows="1" onkeydown="handleKey(event)"></textarea>
+        <button id="sbtn" onclick="send()" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Mobile chat toggle -->
+<button id="mobile-toggle" onclick="document.getElementById('cpanel').classList.toggle('open')">💬</button>
+
+<!-- Globe tooltip -->
+<div id="tip">
+  <div class="tipt" id="tip-tag">// NODE</div>
+  <h4 id="tt"></h4>
+  <p id="td"></p>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Knowledge Base Modal -->
+<div class="modal" id="kbm">
+  <div class="modal-body kb-modal">
+    <div class="kb-mh">
+      <h2>
+        <span class="ico">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </span>
+        <span data-ar>قاعدة المعرفة</span><span data-en>Knowledge Base</span>
+      </h2>
+      <button class="kb-btn" onclick="openAdd()">＋ <span data-ar>أضف</span><span data-en>Add</span></button>
+      <button class="kb-btn" onclick="exportKB()">↓ <span data-ar>تصدير</span><span data-en>Export</span></button>
+      <button class="kb-btn danger" onclick="clearKB()">⌫ <span data-ar>مسح</span><span data-en>Clear</span></button>
+      <button class="kb-close" onclick="closeKB()">✕</button>
+    </div>
+    <div class="kb-search"><input type="text" id="kbsearch" oninput="filterKB(this.value)"></div>
+    <div id="kbe"></div>
+  </div>
+</div>
+
+<!-- Add / Teach Modal -->
+<div class="modal" id="am">
+  <div class="modal-body add-modal">
+    <h3>
+      <span style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--brand),var(--violet));display:inline-flex;align-items:center;justify-content:center;color:var(--bg);font-size:13px">＋</span>
+      <span data-ar>علّم المساعد</span><span data-en>Teach the Assistant</span>
+    </h3>
+    <div class="field"><label><span data-ar>الكلمات المفتاحية</span><span data-en>Keywords</span></label><input type="text" id="aq"></div>
+    <div class="field"><label><span data-ar>الإجابة</span><span data-en>Answer</span></label><textarea id="aa"></textarea></div>
+    <div class="field"><label><span data-ar>المصدر</span><span data-en>Source</span></label><input type="text" id="as"></div>
+    <div class="add-foot">
+      <button class="btn-cancel" onclick="closeAdd()"><span data-ar>إلغاء</span><span data-en>Cancel</span></button>
+      <button class="btn-save" onclick="saveK()"><span data-ar>💾 حفظ</span><span data-en>💾 Save</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings / API Key Modal -->
+<div class="modal" id="settings-modal">
+  <div class="modal-body add-modal" style="max-width:440px;">
+    <h3 style="margin-bottom:16px;">
+      <span style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--indigo),var(--sky));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px">⚙</span>
+      <span data-ar style="margin-right:8px"> إعدادات API</span><span data-en style="margin-left:8px">API Settings</span>
+    </h3>
+    <div class="field" style="margin-bottom:12px;">
+      <label style="font-size:12px;color:var(--tx-3);display:block;margin-bottom:6px;">
+        <span data-ar>🔑 مفتاح Claude API — يُحفظ في الجلسة فقط (آمن)</span>
+        <span data-en>🔑 Claude API Key — saved in session only (secure)</span>
+      </label>
+      <input type="password" id="api-key-input" placeholder="sk-ant-api03-..."
+        style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid var(--bdr-2);border-radius:8px;color:var(--tx-1);font-family:var(--f-mono);font-size:12px;outline:none;">
+    </div>
+    <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:11.5px;color:var(--tx-3);line-height:1.6;">
+      <span data-ar>📌 بدون مفتاح: الشات بوت يشتغل من قاعدة المعرفة فقط (25+ سؤال)<br>📌 بالمفتاح: يستخدم Claude AI للأسئلة الجديدة<br>🔒 المفتاح ما يُرسل لأي خادم آخر غير Anthropic</span>
+      <span data-en>📌 Without key: chatbot uses KB only (25+ questions)<br>📌 With key: uses Claude AI for new questions<br>🔒 Key is only sent to Anthropic's API</span>
+    </div>
+    <div style="font-size:11px;color:var(--tx-3);margin-bottom:12px;">
+      <span data-ar>للحصول على مفتاح: </span><span data-en>Get a key at: </span>
+      <a href="https://console.anthropic.com" target="_blank" style="color:var(--indigo-l)">console.anthropic.com</a>
+    </div>
+    <div class="add-foot">
+      <button class="btn-cancel" onclick="closeSettings()"><span data-ar>إلغاء</span><span data-en>Cancel</span></button>
+      <button class="btn-save" onclick="saveApiKey()"><span data-ar>💾 حفظ المفتاح</span><span data-en>💾 Save Key</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"><span id="tmsg"></span></div>
+
+<!-- ═══ JAVASCRIPT — Load order matters ═══
+     db.js     → data (BUILTIN_KB, DOCS, LINKS)
+     search.js → KB storage + findAnswer engine
+     rag.js    → PDF knowledge index search (RAG)
+     api.js    → Ollama local LLM + Claude API fallback
+     learn.js  → frequency tracker + admin panel
+     chat.js   → send() pipeline + autoLearn
+     ui.js     → language, panels, modals
+     globe.js  → Three.js 3D visualization
+-->
+<script src="js/db.js"></script>
+<script src="js/search.js"></script>
+<script src="js/rag.js"></script>
+<script src="js/api.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/globe.js"></script>
+
+</body>
+</html>
